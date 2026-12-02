@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BoilerQuest</title>
+<style>
+:root{--bg:#F9F8F6;--sage:#E2ECE9;--sage-d:#7FA399;--gold:#CEB888;--gold-d:#C2A661;--ink:#2E2E2E;--mute:#6b6b66;--r:16px;--sh:0 4px 18px rgba(46,46,46,.08)}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,var(--sage),var(--bg) 320px) fixed,var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 40px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:16px 0}
+.logo{font-size:1.5rem;font-weight:800;letter-spacing:-.02em}
+.logo span{color:var(--gold-d)}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.streak{background:#fff;border-radius:999px;padding:6px 14px;font-weight:700;box-shadow:var(--sh)}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:10px 16px;font-weight:600;background:var(--gold);color:var(--ink);transition:transform .1s,background .2s}
+button:hover{background:var(--gold-d)}button:active{transform:scale(.97)}
+button.ghost{background:#fff;box-shadow:var(--sh)}button.ghost:hover{background:var(--sage)}
+button.help{background:var(--ink);color:#fff}button.help:hover{background:#444}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold-d);outline-offset:2px}
+.card{background:#fff;border-radius:var(--r);box-shadow:var(--sh);padding:24px;margin-bottom:16px}
+h1,h2,h3{margin:0 0 8px;letter-spacing:-.01em}
+h2{font-size:1.4rem}
+p{margin:0 0 12px}.mute{color:var(--mute)}
+.steps{display:flex;gap:6px;margin-bottom:16px}
+.steps i{flex:1;height:6px;border-radius:3px;background:#d9ddd9}.steps i.on{background:var(--gold-d)}
+.hidden{display:none!important}
+.big{font-size:3rem;font-weight:800;text-align:center;color:var(--gold-d)}
+input[type=range]{width:100%;accent-color:var(--gold-d)}
+.scale{display:flex;justify-content:space-between;font-size:.85rem;color:var(--mute)}
+.face{font-size:3rem;text-align:center}
+.quests{display:grid;gap:12px}
+.quest{background:var(--bg);border:2px solid transparent;border-radius:var(--r);padding:16px;text-align:left}
+.quest h3{font-size:1.05rem}
+.quest:hover{border-color:var(--gold)}
+.meta{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.badge{font-size:.78rem;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--sage);color:#35574d}
+.badge.Movement{background:#f3e8c9;color:#7a6422}.badge.Nature{background:#dcebd3;color:#3d6a2c}
+.time{font-size:.82rem;color:var(--mute)}
+.timer{font-size:4.5rem;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;margin:8px 0}
+.prog{height:10px;background:var(--sage);border-radius:6px;overflow:hidden;margin-bottom:16px}
+.prog div{height:100%;width:0;background:var(--gold-d);transition:width 1s linear}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.spinner{width:48px;height:48px;border:5px solid var(--sage);border-top-color:var(--gold-d);border-radius:50%;margin:16px auto;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.ok{background:var(--sage);border-radius:12px;padding:14px;font-weight:600;text-align:center;margin:12px 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.stat{background:var(--bg);border-radius:12px;padding:12px;text-align:center}
+.stat b{display:block;font-size:1.6rem}
+.chart{display:flex;align-items:flex-end;gap:10px;height:150px;padding:8px 0;overflow-x:auto}
+.grp{display:flex;align-items:flex-end;gap:3px;height:100%;flex:0 0 auto}
+.grp span{width:16px;border-radius:5px 5px 0 0;display:block;min-height:3px}
+.b{background:var(--gold)}.a{background:var(--sage-d)}
+.legend{font-size:.85rem;color:var(--mute);display:flex;gap:14px;margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.modal{position:fixed;inset:0;background:rgba(46,46,46,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+.modal .box{background:#fff;border-radius:var(--r);max-width:560px;width:100%;max-height:90vh;overflow:auto;padding:24px}
+.crisis{background:#fdf1e3;border-left:5px solid var(--gold-d);padding:12px 14px;border-radius:10px;margin-bottom:10px}
+.crisis a{color:var(--ink);font-weight:800;font-size:1.15rem}
+label{display:block;font-weight:600;margin:10px 0 4px}
+input[type=text],select,textarea{width:100%;font:inherit;padding:10px;border:2px solid #dcdcd6;border-radius:12px;background:#fff}
+textarea{min-height:90px}
+footer{text-align:center;color:var(--mute);font-size:.85rem;padding:12px 0}
+footer button{background:transparent;color:var(--mute);text-decoration:underline;padding:4px 8px;font-weight:500}
+.hist{font-size:.9rem;list-style:none;padding:0;margin:0}
+.hist li{padding:8px 0;border-bottom:1px solid #eee}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo">Boiler<span>Quest</span></div>
+  <div class="bar">
+    <div class="streak" id="streakBox" title="Daily streak">🔥 <span id="streak">0</span></div>
+    <button class="ghost" onclick="openM('progressM')">My Progress</button>
+    <button class="help" onclick="openM('helpM')">Need Immediate Help?</button>
+  </div>
+</header>
+
+<main>
+  <div class="steps" aria-hidden="true"><i id="s1"></i><i id="s2"></i><i id="s3"></i><i id="s4"></i><i id="s5"></i></div>
+
+  <!-- Step 1 -->
+  <section class="card" id="step1">
+    <h2>How stressed are you feeling right now?</h2>
+    <p class="mute">Pick a number. 1 is very calm, 10 is overwhelmed.</p>
+    <div class="face" id="face1">😐</div>
+    <div class="big" id="val1">5</div>
+    <input type="range" id="range1" min="1" max="10" value="5" aria-label="Stress level before quest">
+    <div class="scale"><span>1 Very calm</span><span>10 Overwhelmed</span></div>
+    <p></p>
+    <div class="row"><button onclick="startPick()">Find my sidequests</button></div>
+  </section>
+
+  <!-- Step 2 -->
+  <section class="card hidden" id="step2">
+    <h2>Pick one sidequest</h2>
+    <p class="mute">Three fresh ideas, each about 15 minutes. Choose the one that feels right.</p>
+    <div class="quests" id="questList"></div>
+    <p></p>
+    <div class="row"><button class="ghost" onclick="drawQuests()">Reroll quests</button><button class="ghost" onclick="openM('customM')">Add my own sidequest</button></div>
+  </section>
+
+  <!-- Step 3 -->
+  <section class="card hidden" id="step3">
+    <div class="meta"><span class="badge" id="aBadge"></span><span class="time">15 mins</span></div>
+    <h2 id="aTitle"></h2>
+    <p id="aDesc"></p>
+    <div class="ok">Put your phone in your pocket and go experience your sidequest. See you in 15 minutes!</div>
+    <div class="timer" id="timer">15:00</div>
+    <div class="prog"><div id="bar"></div></div>
+    <div class="row"><button onclick="finishTimer()">Fast-forward (demo complete)</button><button class="ghost" onclick="cancelQuest()">Choose a different quest</button></div>
+  </section>
+
+  <!-- Step 4 -->
+  <section class="card hidden" id="step4">
+    <h2>Show us where you went</h2>
+    <p class="mute">Take or upload a photo of your surroundings. It is checked on your device and never saved.</p>
+    <div id="uploadBox">
+      <input type="file" id="photo" accept="image/*" capture="environment" aria-label="Upload photo of your environment">
+      <p></p>
+      <button class="ghost" onclick="verify(null)">Skip photo (demo)</button>
+    </div>
+    <div id="analyzing" class="hidden" style="text-align:center">
+      <div class="spinner"></div>
+      <b>AI Vision Analyzing Quest Proof...</b>
+      <p class="mute">Scanning for outdoor and campus features</p>
+    </div>
+    <div id="verified" class="hidden">
+      <div class="ok" id="verMsg"></div>
+      <div class="row"><button onclick="goStep5()">Continue</button></div>
+    </div>
+  </section>
+
+  <!-- Step 5 -->
+  <section class="card hidden" id="step5">
+    <h2>How is your stress level now?</h2>
+    <p class="mute">1 is very calm, 10 is overwhelmed.</p>
+    <div class="face" id="face2">😐</div>
+    <div class="big" id="val2">5</div>
+    <input type="range" id="range2" min="1" max="10" value="5" aria-label="Stress level after quest">
+    <div class="scale"><span>1 Very calm</span><span>10 Overwhelmed</span></div>
+    <p></p>
+    <div class="row"><button onclick="complete()">Complete quest</button></div>
+  </section>
+
+  <!-- Reward -->
+  <section class="card hidden" id="reward" style="text-align:center">
+    <div class="face">🎉</div>
+    <h2>Quest complete!</h2>
+    <div class="ok" id="rewardMsg"></div>
+    <p id="rewardStreak"></p>
+    <div class="row"><button onclick="restart()">Start another quest</button><button class="ghost" onclick="openM('progressM')">View my progress</button></div>
+  </section>
+</main>
+
+<footer>
+  <p>BoilerQuest is a private, solo experience. Everything stays on this device.</p>
+  <button onclick="resetAll()">Reset demo data</button>
+</footer>
+</div>
+
+<!-- Help modal -->
+<div class="modal hidden" id="helpM" role="dialog" aria-modal="true" aria-label="Crisis resources">
+  <div class="box">
+    <h2>Need immediate help?</h2>
+    <p><em>BoilerQuest is a wellness and stress-management tool, not a replacement for professional mental health care or therapy.</em></p>
+    <div class="crisis"><div>Purdue CAPS (Counseling &amp; Psychological Services)</div><a href="tel:7654946995">(765) 494-6995</a></div>
+    <div class="crisis"><div>Suicide &amp; Crisis Lifeline</div><a href="tel:988">Call or text 988</a></div>
+    <p class="mute">If you are in immediate danger, call 911.</p>
+    <div class="row"><button onclick="closeM('helpM')">Close</button></div>
+  </div>
+</div>
+
+<!-- Progress modal -->
+<div class="modal hidden" id="progressM" role="dialog" aria-modal="true" aria-label="My progress">
+  <div class="box">
+    <h2>My progress</h2>
+    <div class="stats">
+      <div class="stat"><b id="stDone">0</b>quests done</div>
+      <div class="stat"><b id="stAvg">0</b>avg stress drop</div>
+      <div class="stat"><b id="stStreak">0</b>day streak</div>
+    </div>
+    <h3>Recent check-ins</h3>
+    <div class="chart" id="chart"></div>
+    <div class="legend"><span><i class="b"></i>Before</span><span><i class="a"></i>After</span></div>
+    <h3 style="margin-top:16px">History</h3>
+    <ul class="hist" id="hist"></ul>
+    <div class="row"><button onclick="closeM('progressM')">Close</button></div>
+  </div>
+</div>
+
+<!-- Custom quest modal -->
+<div class="modal hidden" id="customM" role="dialog" aria-modal="true" aria-label="Create a sidequest">
+  <div class="box">
+    <h2>Create your own sidequest</h2>
+    <label for="cTitle">Title</label>
+    <input type="text" id="cTitle" maxlength="60" placeholder="Example: Sunset at Slayter Hill">
+    <label for="cCat">Category</label>
+    <select id="cCat"><option>Mindfulness</option><option>Movement</option><option>Nature Exposure</option></select>
+    <label for="cDesc">Description</label>
+    <textarea id="cDesc" maxlength="240" placeholder="What will you do in 15 minutes?"></textarea>
+    <p id="cErr" class="mute"></p>
+    <div class="row"><button onclick="saveCustom()">Save sidequest</button><button class="ghost" onclick="closeM('customM')">Cancel</button></div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var KEY="boilerquest_v1";
+var BASE=[
+{id:"n1",cat:"Nature Exposure",title:"Plant Spotter",desc:"Walk to the Horticulture Park or Loeb Fountain and observe 3 different plants or trees without touching your phone."},
+{id:"m1",cat:"Mindfulness",title:"Sound Census",desc:"Sit near the Bell Tower or Engineering Fountain, close your eyes for 5 minutes, and count every distinct sound you hear."},
+{id:"v1",cat:"Movement",title:"New Path Walk",desc:"Take a brisk 15-minute walk along the Academic Campus Mall, taking a path between buildings you have never walked before."},
+{id:"m2",cat:"Mindfulness",title:"Cloud Breathing",desc:"Find a quiet bench in Memorial Mall, leave your phone in your pocket, and do 4-7-8 breathing while watching the clouds."},
+{id:"v2",cat:"Movement",title:"Stadium Loop",desc:"Walk all the way around Mackey Arena and the outer perimeter of Ross-Ade Stadium at a steady, energizing pace."},
+{id:"n2",cat:"Nature Exposure",title:"Squirrel Watch",desc:"Find a squirrel on campus, observe its behavior for 5 minutes, and sketch or mentally describe its surroundings."},
+{id:"n3",cat:"Nature Exposure",title:"Wabash Riverside",desc:"Head to the Wabash River overlook or trail near campus and notice 5 shades of green, plus any birds or water movement."},
+{id:"m3",cat:"Mindfulness",title:"Armstrong Stillness",desc:"Stand or sit near the Neil Armstrong statue, soften your gaze, and slowly name 5 things you see, 4 you feel, and 3 you hear."},
+{id:"v3",cat:"Movement",title:"Stair Reset",desc:"Pick a campus building with open stairwells, climb up and down at an easy pace for 10 minutes, then stretch your shoulders and calves outside."},
+{id:"n4",cat:"Nature Exposure",title:"Leaf Collector",desc:"Wander the tree-lined paths near Slayter Hill and find 3 leaves of different shapes. Look closely, then leave them where they are."},
+{id:"m4",cat:"Mindfulness",title:"Body Scan on the Grass",desc:"Find a spot on a quiet lawn near Elliott Hall of Music and do a slow body scan from your toes to your head."},
+{id:"v4",cat:"Movement",title:"Mall to Union Stroll",desc:"Walk from Memorial Mall toward the Purdue Memorial Union with long steps and swinging arms, then take a different route back."},
+{id:"n5",cat:"Nature Exposure",title:"Sky and Canopy",desc:"Lie or sit under the biggest tree you can find on campus and watch how the light moves through the branches for 10 minutes."},
+{id:"m5",cat:"Mindfulness",title:"Gratitude Lap",desc:"Walk slowly around the Engineering Fountain and silently thank 5 people or things that helped you this week."},
+{id:"v5",cat:"Movement",title:"Wake-Up Intervals",desc:"On a quiet path near the Co-Rec, alternate 1 minute of fast walking with 1 minute of slow walking, 7 times."}
+];
+var $=function(id){return document.getElementById(id)};
+var S=load(),cur=null,tInt=null,tEnd=0,before=5,objUrl=null,drawn=[];
+
+function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function yest(){var d=new Date();d.setDate(d.getDate()-1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function blank(){return{streak:0,lastDate:"",history:[],custom:[],done:[]}}
+function load(){try{var r=JSON.parse(localStorage.getItem(KEY));if(r&&r.history)return r}catch(e){}return blank()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function pool(){return BASE.concat(S.custom)}
+function badgeClass(c){return c.split(" ")[0]}
+function face(v){return v<=2?"😌":v<=4?"🙂":v<=6?"😐":v<=8?"😟":"😣"}
+
+function showStep(n){
+  ["step1","step2","step3","step4","step5","reward"].forEach(function(id){$(id).classList.add("hidden")});
+  $(n===6?"reward":"step"+n).classList.remove("hidden");
+  for(var i=1;i<=5;i++)$("s"+i).className=i<=n?"on":"";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function renderStreak(){
+  var s=S.streak;if(S.lastDate&&S.lastDate!==today()&&S.lastDate!==yest())s=0;
+  $("streak").textContent=s;return s;
+}
+
+/* Sliders */
+$("range1").addEventListener("input",function(){$("val1").textContent=this.value;$("face1").textContent=face(+this.value)});
+$("range2").addEventListener("input",function(){$("val2").textContent=this.value;$("face2").textContent=face(+this.value)});
+
+/* Quest selection with anti-repetition */
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function drawQuests(){
+  var recent=S.done.slice(-8);
+  var fresh=pool().filter(function(q){return recent.indexOf(q.id)===-1});
+  if(fresh.length<3){fresh=pool();}
+  var avoid=drawn;
+  var alt=fresh.filter(function(q){return avoid.indexOf(q.id)===-1});
+  var src=alt.length>=3?alt:fresh;
+  var pick=shuffle(src).slice(0,3);
+  drawn=pick.map(function(q){return q.id});
+  var h="";
+  pick.forEach(function(q){
+    h+='<button class="quest" data-id="'+esc(q.id)+'"><div class="meta"><span class="badge '+badgeClass(q.cat)+'">'+esc(q.cat)+'</span><span class="time">15 mins</span></div><h3>'+esc(q.title)+'</h3><div class="mute">'+esc(q.desc)+'</div></button>';
+  });
+  $("questList").innerHTML=h;
+  Array.prototype.forEach.call($("questList").querySelectorAll(".quest"),function(b){
+    b.addEventListener("click",function(){chooseQuest(b.getAttribute("data-id"))});
+  });
+}
+window.drawQuests=drawQuests;
+window.startPick=function(){before=+$("range1").value;drawn=[];drawQuests();showStep(2)};
+
+function chooseQuest(id){
+  cur=pool().filter(function(q){return q.id===id})[0];if(!cur)return;
+  $("aBadge").textContent=cur.cat;$("aBadge").className="badge "+badgeClass(cur.cat);
+  $("aTitle").textContent=cur.title;$("aDesc").textContent=cur.desc;
+  showStep(3);startTimer(15*60);
+}
+function startTimer(sec){
+  clearInterval(tInt);tEnd=Date.now()+sec*1000;
+  var total=sec;tick();
+  tInt=setInterval(tick,500);
+  function tick(){
+    var left=Math.max(0,Math.round((tEnd-Date.now())/1000));
+    $("timer").textContent=String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0");
+    $("bar").style.width=((total-left)/total*100)+"%";
+    if(left<=0)finishTimer();
+  }
+}
+window.finishTimer=function(){
+  clearInterval(tInt);tInt=null;
+  $("timer").textContent="00:00";$("bar").style.width="100%";
+  resetUpload();showStep(4);
+};
+window.cancelQuest=function(){clearInterval(tInt);tInt=null;cur=null;showStep(2)};
+
+/* Photo verification (simulated, zero storage) */
+function resetUpload(){
+  $("photo").value="";$("uploadBox").classList.remove("hidden");
+  $("analyzing").classList.add("hidden");$("verified").classList.add("hidden");
+}
+$("photo").addEventListener("change",function(){
+  var f=this.files&&this.files[0];if(!f)return;
+  var url=null;
+  try{url=URL.createObjectURL(f);objUrl=url}catch(e){}
+  verify(url);
+});
+function verify(url){
+  $("uploadBox").classList.add("hidden");$("analyzing").classList.remove("hidden");
+  setTimeout(function(){
+    if(url){try{URL.revokeObjectURL(url)}catch(e){}}
+    objUrl=null;$("photo").value="";
+    $("verMsg").textContent=url?"✅ Verified: Outdoor/campus environment detected! Image discarded for your privacy.":"✅ Verified (demo mode). No photo was stored.";
+    $("analyzing").classList.add("hidden");$("verified").classList.remove("hidden");
+  },2500);
+}
+window.verify=verify;
+window.goStep5=function(){
+  $("range2").value=Math.max(1,before-2);
+  $("val2").textContent=$("range2").value;$("face2").textContent=face(+$("range2").value);
+  showStep(5);
+};
+
+/* Completion */
+window.complete=function(){
+  var after=+$("range2").value,t=today();
+  if(S.lastDate!==t){S.streak=(S.lastDate===yest())?S.streak+1:1;S.lastDate=t}
+  S.history.push({id:cur?cur.id:"?",title:cur?cur.title:"Quest",cat:cur?cur.cat:"",before:before,after:after,date:t});
+  if(cur)S.done.push(cur.id);
+  S.history=S.history.slice(-100);S.done=S.done.slice(-100);
+  save();
+  var d=before-after;
+  $("rewardMsg").textContent=d>0?"Your stress dropped from "+before+" to "+after+" (-"+d+" point"+(d===1?"":"s")+")!":d===0?"Your stress held steady at "+after+". Showing up counts.":"Your stress went from "+before+" to "+after+". Some days are heavier. Taking the time still counts.";
+  $("rewardStreak").textContent="🔥 Daily streak: "+renderStreak()+" day"+(renderStreak()===1?"":"s");
+  showStep(6);
+};
+window.restart=function(){cur=null;$("range1").value=5;$("val1").textContent="5";$("face1").textContent="😐";showStep(1)};
+
+/* Modals */
+window.openM=function(id){
+  if(id==="progressM")renderProgress();
+  if(id==="customM"){$("cErr").textContent=""}
+  $(id).classList.remove("hidden");
+};
+window.closeM=function(id){$(id).classList.add("hidden")};
+Array.prototype.forEach.call(document.querySelectorAll(".modal"),function(m){
+  m.addEventListener("click",function(e){if(e.target===m)m.classList.add("hidden")});
+});
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape")Array.prototype.forEach.call(document.querySelectorAll(".modal"),function(m){m.classList.add("hidden")});
+});
+
+/* Custom quests */
+window.saveCustom=function(){
+  var t=$("cTitle").value.trim(),d=$("cDesc").value.trim(),c=$("cCat").value;
+  if(!t||!d){$("cErr").textContent="Add a title and a description to save your sidequest.";return}
+  S.custom.push({id:"c"+Date.now(),cat:c,title:t,desc:d});save();
+  $("cTitle").value="";$("cDesc").value="";closeM("customM");
+  if(!$("step2").classList.contains("hidden")){drawn=[];drawQuests()}
+};
+
+/* Progress dashboard */
+function renderProgress(){
+  var h=S.history,n=h.length,sum=0;
+  h.forEach(function(x){sum+=x.before-x.after});
+  $("stDone").textContent=n;
+  $("stAvg").textContent=n?(sum/n).toFixed(1):"0";
+  $("stStreak").textContent=renderStreak();
+  var recent=h.slice(-8),c="";
+  if(!recent.length)c='<p class="mute">Complete a quest to see your check-ins here.</p>';
+  recent.forEach(function(x){
+    c+='<div class="grp" title="'+esc(x.title)+': '+x.before+' to '+x.after+'"><span class="b" style="height:'+(x.before*10)+'%"></span><span class="a" style="height:'+(x.after*10)+'%"></span></div>';
+  });
+  $("chart").innerHTML=c;
+  var l="";
+  h.slice().reverse().slice(0,10).forEach(function(x){
+    l+='<li><b>'+esc(x.title)+'</b> <span class="mute">('+esc(x.cat)+', '+esc(x.date)+')</span><br>Stress '+x.before+' → '+x.after+'</li>';
+  });
+  $("hist").innerHTML=l||'<li class="mute">No quests completed yet.</li>';
+}
+
+/* Reset */
+window.resetAll=function(){
+  if(!confirm("Reset all BoilerQuest data on this device?"))return;
+  try{localStorage.removeItem(KEY)}catch(e){}
+  S=blank();cur=null;clearInterval(tInt);drawn=[];
+  renderStreak();restart();
+};
+
+renderStreak();showStep(1);
+})();
+</script>
+</body>
+</html>
